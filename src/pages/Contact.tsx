@@ -1,17 +1,32 @@
-import { useState } from 'react';
+import { FC, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Form, Input, Select, DatePicker, TimePicker, Button, message } from 'antd';
-import { Phone, Mail, MapPin, Clock } from 'lucide-react';
+import { Form, Input, Select, DatePicker, TimePicker, Button, message, FormInstance } from 'antd';
+import { Phone, Mail, MapPin, Clock, LucideIcon } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { addBooking } from '../store/bookingsSlice';
+import type { Dayjs } from 'dayjs';
 
-const Contact = () => {
-  const [form] = Form.useForm();
+interface ContactFormValues {
+  name: string;
+  phone: string;
+  service: string;
+  date: Dayjs;
+  time: Dayjs;
+}
+
+interface ContactItem {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}
+
+const Contact: FC = () => {
+  const [form] = Form.useForm<ContactFormValues>();
   const dispatch = useAppDispatch();
   const services = useAppSelector((state) => state.services.items);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const onFinish = (values: any) => {
+  const handleFinish = (values: ContactFormValues): void => {
     setLoading(true);
     setTimeout(() => {
       dispatch(addBooking({
@@ -28,6 +43,13 @@ const Contact = () => {
       setLoading(false);
     }, 800);
   };
+
+  const contactItems: ContactItem[] = [
+    { icon: Phone, label: 'Phone', value: '(555) 123-4567' },
+    { icon: Mail, label: 'Email', value: 'hello@glamourparlour.com' },
+    { icon: MapPin, label: 'Address', value: '123 Beauty Lane, Suite 100, New York' },
+    { icon: Clock, label: 'Hours', value: 'Mon-Sat: 9AM - 8PM, Sun: 10AM - 6PM' },
+  ];
 
   return (
     <div>
@@ -51,12 +73,7 @@ const Contact = () => {
             <div>
               <h2 className="font-heading text-2xl font-bold text-foreground mb-6">Get In Touch</h2>
               <div className="space-y-5">
-                {[
-                  { icon: Phone, label: 'Phone', value: '(555) 123-4567' },
-                  { icon: Mail, label: 'Email', value: 'hello@glamourparlour.com' },
-                  { icon: MapPin, label: 'Address', value: '123 Beauty Lane, Suite 100, New York' },
-                  { icon: Clock, label: 'Hours', value: 'Mon-Sat: 9AM - 8PM, Sun: 10AM - 6PM' },
-                ].map((item, i) => (
+                {contactItems.map((item, i) => (
                   <div key={i} className="flex items-start gap-4">
                     <div className="p-3 rounded-lg bg-primary/10">
                       <item.icon className="h-5 w-5 text-primary" />
@@ -73,7 +90,7 @@ const Contact = () => {
             {/* Booking Form */}
             <div className="bg-card rounded-xl p-6 border border-border">
               <h3 className="font-heading text-xl font-bold text-foreground mb-6">Book Now</h3>
-              <Form form={form} layout="vertical" onFinish={onFinish}>
+              <Form<ContactFormValues> form={form} layout="vertical" onFinish={handleFinish}>
                 <Form.Item name="name" label="Full Name" rules={[{ required: true, message: 'Please enter your name' }]}>
                   <Input size="large" placeholder="Your name" />
                 </Form.Item>

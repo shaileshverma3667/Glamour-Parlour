@@ -1,7 +1,8 @@
+import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { Scissors, Phone, Mail, MapPin } from 'lucide-react';
 
-const Footer = () => {
+const Footer: FC = () => {
   return (
     <footer className="bg-foreground text-background">
       <div className="container mx-auto px-4 py-12">

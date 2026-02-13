@@ -1,10 +1,23 @@
+import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Star, ArrowRight, Clock, Award, Heart } from 'lucide-react';
+import { Star, ArrowRight, Clock, Award, Heart, LucideIcon } from 'lucide-react';
 import { useAppSelector } from '../store/hooks';
 import heroBg from '@/assets/hero-bg.jpg';
 
-const testimonials = [
+interface Testimonial {
+  name: string;
+  text: string;
+  rating: number;
+}
+
+interface StatItem {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}
+
+const testimonials: Testimonial[] = [
   { name: 'Sarah M.', text: 'Absolutely love the service! The facial was heavenly and my skin has never looked better.', rating: 5 },
   { name: 'Jessica L.', text: 'The bridal makeup was flawless. Every detail was perfect for my special day.', rating: 5 },
   { name: 'Amanda K.', text: 'Best hair color I have ever had. The stylists really know what they are doing!', rating: 5 },
@@ -19,9 +32,16 @@ const fadeUp = {
   }),
 };
 
-const Index = () => {
+const Index: FC = () => {
   const services = useAppSelector((state) => state.services.items);
   const featured = services.slice(0, 4);
+
+  const stats: StatItem[] = [
+    { icon: Heart, label: 'Happy Clients', value: '2,500+' },
+    { icon: Award, label: 'Years Experience', value: '12+' },
+    { icon: Star, label: 'Five Star Reviews', value: '800+' },
+    { icon: Clock, label: 'Services Offered', value: '25+' },
+  ];
 
   return (
     <div>
@@ -76,12 +96,7 @@ const Index = () => {
       <section className="section-padding bg-secondary">
         <div className="container mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {[
-              { icon: Heart, label: 'Happy Clients', value: '2,500+' },
-              { icon: Award, label: 'Years Experience', value: '12+' },
-              { icon: Star, label: 'Five Star Reviews', value: '800+' },
-              { icon: Clock, label: 'Services Offered', value: '25+' },
-            ].map((stat, i) => (
+            {stats.map((stat, i) => (
               <motion.div
                 key={stat.label}
                 custom={i}

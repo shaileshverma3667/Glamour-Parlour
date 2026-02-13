@@ -1,19 +1,40 @@
-import { useState } from 'react';
-import { Table, Tag, Button, Modal, Form, Input, Select, InputNumber, message, Card, Statistic, Popconfirm } from 'antd';
+import { FC, useState } from 'react';
+import { Table, Tag, Button, Modal, Form, Input, Select, InputNumber, message, Card, Statistic, Popconfirm, FormInstance } from 'antd';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { addService, removeService, updateService, Service } from '../store/servicesSlice';
 import { updateBookingStatus, removeBooking, Booking } from '../store/bookingsSlice';
 import { Calendar, DollarSign, Users, Scissors, Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const Dashboard = () => {
+type TabKey = 'overview' | 'bookings' | 'services';
+
+interface ServiceFormValues {
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  duration: string;
+}
+
+interface StatItem {
+  icon: React.ReactNode;
+  title: string;
+  value: number | string;
+}
+
+interface TabItem {
+  key: TabKey;
+  label: string;
+}
+
+const Dashboard: FC = () => {
   const dispatch = useAppDispatch();
   const services = useAppSelector((state) => state.services.items);
   const bookings = useAppSelector((state) => state.bookings.items);
-  const [activeTab, setActiveTab] = useState<'overview' | 'bookings' | 'services'>('overview');
-  const [serviceModal, setServiceModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabKey>('overview');
+  const [serviceModal, setServiceModal] = useState<boolean>(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
-  const [form] = Form.useForm();
+  const [form] = Form.useForm<ServiceFormValues>();
 
   const stats = {
     totalBookings: bookings.length,
@@ -29,6 +50,18 @@ const Dashboard = () => {
     cancelled: 'red',
   };
 
+  const handleDeleteBooking = (id: string): void => {
+    dispatch(removeBooking(id));
+  };
+
+  const handleConfirmBooking = (id: string): void => {
+    dispatch(updateBookingStatus({ id, status: 'confirmed' }));
+  };
+
+  const handleCompleteBooking = (id: string): void => {
+    dispatch(updateBookingStatus({ id, status: 'completed' }));
+  };
+
   const bookingColumns = [
     { title: 'Customer', dataIndex: 'customerName', key: 'customerName' },
     { title: 'Service', dataIndex: 'service', key: 'service' },
@@ -38,30 +71,40 @@ const Dashboard = () => {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
-      render: (status: string) => <Tag color={statusColor[status]}>{status.toUpperCase()}</Tag>,
+      render: (status: Booking['status']) => <Tag color={statusColor[status]}>{status.toUpperCase()}</Tag>,
     },
     {
       title: 'Actions',
       key: 'actions',
-      render: (_: any, record: Booking) => (
+      render: (_: unknown, record: Booking) => (
         <div className="flex gap-2 flex-wrap">
           {record.status === 'pending' && (
-            <Button size="small" type="primary" className="!bg-primary !border-primary" onClick={() => dispatch(updateBookingStatus({ id: record.id, status: 'confirmed' }))}>
+            <Button size="small" type="primary" className="!bg-primary !border-primary" onClick={() => handleConfirmBooking(record.id)}>
               Confirm
             </Button>
           )}
           {record.status === 'confirmed' && (
-            <Button size="small" onClick={() => dispatch(updateBookingStatus({ id: record.id, status: 'completed' }))}>
+            <Button size="small" onClick={() => handleCompleteBooking(record.id)}>
               Complete
             </Button>
           )}
-          <Popconfirm title="Delete this booking?" onConfirm={() => dispatch(removeBooking(record.id))}>
+          <Popconfirm title="Delete this booking?" onConfirm={() => handleDeleteBooking(record.id)}>
             <Button size="small" danger>Delete</Button>
           </Popconfirm>
         </div>
       ),
     },
   ];
+
+  const handleDeleteService = (id: string): void => {
+    dispatch(removeService(id));
+  };
+
+  const handleEditService = (record: Service): void => {
+    setEditingService(record);
+    form.setFieldsValue(record);
+    setServiceModal(true);
+  };
 
   const serviceColumns = [
     { title: 'Name', dataIndex: 'name', key: 'name' },
@@ -71,12 +114,12 @@ const Dashboard = () => {
     {
       title: 'Actions',
       key: 'actions',
-      render: (_: any, record: Service) => (
+      render: (_: unknown, record: Service) => (
         <div className="flex gap-2">
-          <Button size="small" onClick={() => { setEditingService(record); form.setFieldsValue(record); setServiceModal(true); }}>
+          <Button size="small" onClick={() => handleEditService(record)}>
             Edit
           </Button>
-          <Popconfirm title="Delete this service?" onConfirm={() => dispatch(removeService(record.id))}>
+          <Popconfirm title="Delete this service?" onConfirm={() => handleDeleteService(record.id)}>
             <Button size="small" danger>Delete</Button>
           </Popconfirm>
         </div>
@@ -84,7 +127,7 @@ const Dashboard = () => {
     },
   ];
 
-  const handleServiceSubmit = (values: any) => {
+  const handleServiceSubmit = (values: ServiceFormValues): void => {
     if (editingService) {
       dispatch(updateService({ ...editingService, ...values }));
       message.success('Service updated!');
@@ -97,11 +140,30 @@ const Dashboard = () => {
     form.resetFields();
   };
 
-  const tabs = [
+  const handleOpenServiceModal = (): void => {
+    setEditingService(null);
+    form.resetFields();
+    setServiceModal(true);
+  };
+
+  const handleCloseServiceModal = (): void => {
+    setServiceModal(false);
+    setEditingService(null);
+    form.resetFields();
+  };
+
+  const tabs: TabItem[] = [
     { key: 'overview', label: 'Overview' },
     { key: 'bookings', label: 'Bookings' },
     { key: 'services', label: 'Services' },
-  ] as const;
+  ];
+
+  const statItems: StatItem[] = [
+    { icon: <Calendar className="h-6 w-6 text-primary" />, title: 'Total Bookings', value: stats.totalBookings },
+    { icon: <Users className="h-6 w-6 text-gold" />, title: 'Pending', value: stats.pendingBookings },
+    { icon: <DollarSign className="h-6 w-6 text-green-500" />, title: 'Revenue', value: `$${stats.totalRevenue}` },
+    { icon: <Scissors className="h-6 w-6 text-primary" />, title: 'Services', value: stats.totalServices },
+  ];
 
   return (
     <div className="section-padding bg-secondary min-h-screen">
@@ -134,12 +196,7 @@ const Dashboard = () => {
         {/* Overview */}
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: <Calendar className="h-6 w-6 text-primary" />, title: 'Total Bookings', value: stats.totalBookings },
-              { icon: <Users className="h-6 w-6 text-gold" />, title: 'Pending', value: stats.pendingBookings },
-              { icon: <DollarSign className="h-6 w-6 text-green-500" />, title: 'Revenue', value: `$${stats.totalRevenue}` },
-              { icon: <Scissors className="h-6 w-6 text-primary" />, title: 'Services', value: stats.totalServices },
-            ].map((stat, i) => (
+            {statItems.map((stat, i) => (
               <Card key={i} className="!border-border">
                 <div className="flex items-center gap-3">
                   {stat.icon}
@@ -171,7 +228,7 @@ const Dashboard = () => {
                 type="primary"
                 icon={<Plus className="h-4 w-4" />}
                 className="!bg-primary !border-primary !rounded-full"
-                onClick={() => { setEditingService(null); form.resetFields(); setServiceModal(true); }}
+                onClick={handleOpenServiceModal}
               >
                 Add Service
               </Button>
@@ -192,10 +249,10 @@ const Dashboard = () => {
         <Modal
           title={editingService ? 'Edit Service' : 'Add Service'}
           open={serviceModal}
-          onCancel={() => { setServiceModal(false); setEditingService(null); form.resetFields(); }}
+          onCancel={handleCloseServiceModal}
           footer={null}
         >
-          <Form form={form} layout="vertical" onFinish={handleServiceSubmit}>
+          <Form<ServiceFormValues> form={form} layout="vertical" onFinish={handleServiceSubmit}>
             <Form.Item name="name" label="Service Name" rules={[{ required: true }]}>
               <Input />
             </Form.Item>

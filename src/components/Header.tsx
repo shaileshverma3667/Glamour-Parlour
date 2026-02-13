@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { FC, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Scissors } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const navItems = [
+interface NavItem {
+  path: string;
+  label: string;
+}
+
+const navItems: NavItem[] = [
   { path: '/', label: 'Home' },
   { path: '/services', label: 'Services' },
   { path: '/about', label: 'About' },
@@ -11,9 +16,13 @@ const navItems = [
   { path: '/dashboard', label: 'Dashboard' },
 ];
 
-const Header = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
+const Header: FC = () => {
+  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const location = useLocation();
+
+  const handleMobileToggle = (): void => {
+    setMobileOpen(!mobileOpen);
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
@@ -52,7 +61,8 @@ const Header = () => {
         {/* Mobile Toggle */}
         <button
           className="md:hidden text-foreground"
-          onClick={() => setMobileOpen(!mobileOpen)}
+          onClick={handleMobileToggle}
+          aria-label="Toggle mobile menu"
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>

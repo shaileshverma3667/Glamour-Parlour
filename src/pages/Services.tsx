@@ -1,8 +1,14 @@
+import { FC } from 'react';
 import { motion } from 'framer-motion';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { setCategory } from '../store/servicesSlice';
 
-const fadeUp = {
+interface FadeUpVariants {
+  hidden: { opacity: number; y: number };
+  visible: (i: number) => { opacity: number; y: number; transition: { delay: number; duration: number } };
+}
+
+const fadeUp: FadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
@@ -10,11 +16,15 @@ const fadeUp = {
   }),
 };
 
-const Services = () => {
+const Services: FC = () => {
   const dispatch = useAppDispatch();
   const { items, selectedCategory } = useAppSelector((state) => state.services);
   const categories = ['All', ...Array.from(new Set(items.map((s) => s.category)))];
   const filtered = selectedCategory === 'All' ? items : items.filter((s) => s.category === selectedCategory);
+
+  const handleCategoryChange = (category: string): void => {
+    dispatch(setCategory(category));
+  };
 
   return (
     <div>
@@ -40,7 +50,7 @@ const Services = () => {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => dispatch(setCategory(cat))}
+                onClick={() => handleCategoryChange(cat)}
                 className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${
                   selectedCategory === cat
                     ? 'bg-primary text-primary-foreground'

@@ -1,7 +1,33 @@
+import { FC } from 'react';
 import { motion } from 'framer-motion';
-import { Award, Users, Sparkles } from 'lucide-react';
+import { Award, Users, Sparkles, LucideIcon } from 'lucide-react';
 
-const About = () => {
+interface FeatureItem {
+  icon: LucideIcon;
+  title: string;
+  desc: string;
+}
+
+interface TeamMember {
+  name: string;
+  role: string;
+  emoji: string;
+}
+
+const About: FC = () => {
+  const features: FeatureItem[] = [
+    { icon: Award, title: 'Award Winning', desc: 'Best salon 3 years running' },
+    { icon: Users, title: 'Expert Team', desc: '15+ certified professionals' },
+    { icon: Sparkles, title: 'Premium Products', desc: 'Only the finest brands' },
+    { icon: Award, title: 'Eco Friendly', desc: 'Sustainable beauty practices' },
+  ];
+
+  const team: TeamMember[] = [
+    { name: 'Elena Rose', role: 'Lead Stylist', emoji: '👩‍🎨' },
+    { name: 'Maria Gold', role: 'Skin Specialist', emoji: '🧖‍♀️' },
+    { name: 'Sophie Belle', role: 'Makeup Artist', emoji: '💄' },
+  ];
+
   return (
     <div>
       <section className="gradient-rose section-padding text-center">
@@ -41,12 +67,7 @@ const About = () => {
               viewport={{ once: true }}
               className="grid grid-cols-2 gap-4"
             >
-              {[
-                { icon: Award, title: 'Award Winning', desc: 'Best salon 3 years running' },
-                { icon: Users, title: 'Expert Team', desc: '15+ certified professionals' },
-                { icon: Sparkles, title: 'Premium Products', desc: 'Only the finest brands' },
-                { icon: Award, title: 'Eco Friendly', desc: 'Sustainable beauty practices' },
-              ].map((item, i) => (
+              {features.map((item, i) => (
                 <div key={i} className="bg-secondary rounded-xl p-5 text-center">
                   <item.icon className="h-8 w-8 text-primary mx-auto mb-2" />
                   <h4 className="font-heading text-sm font-semibold text-foreground">{item.title}</h4>
@@ -63,11 +84,7 @@ const About = () => {
         <div className="container mx-auto text-center">
           <h2 className="font-heading text-3xl font-bold text-foreground mb-10">Meet Our Team</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-3xl mx-auto">
-            {[
-              { name: 'Elena Rose', role: 'Lead Stylist', emoji: '👩‍🎨' },
-              { name: 'Maria Gold', role: 'Skin Specialist', emoji: '🧖‍♀️' },
-              { name: 'Sophie Belle', role: 'Makeup Artist', emoji: '💄' },
-            ].map((member, i) => (
+            {team.map((member, i) => (
               <motion.div
                 key={i}
                 initial={{ opacity: 0, y: 20 }}
